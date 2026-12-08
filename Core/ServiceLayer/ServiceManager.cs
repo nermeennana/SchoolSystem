@@ -14,4 +14,7 @@ public class ServiceManager(IMapper _mapper, IUnitOfWork _unitOfWork, UserManage
 
     private readonly Lazy<IStudentService> _lazyStudentService = new(() => new StudentService(_unitOfWork, _mapper, _userManager));
     public IStudentService StudentService => _lazyStudentService.Value;
+
+    private readonly Lazy<ITeacherService> _lazyTeacherService = new(() => new TeacherService(_unitOfWork, _mapper, _userManager));
+    public ITeacherService TeacherService => _lazyTeacherService.Value;
 }

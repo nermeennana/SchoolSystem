@@ -16,8 +16,20 @@ public class GenericRepository<TEntity, TKey> : IGenericRepository<TEntity, TKey
     public async Task<IEnumerable<TEntity>> GetAllAsync()
     => await _schoolDbContext.Set<TEntity>().ToListAsync();
 
+    public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecifications<TEntity, TKey> specifications)
+    {
+        var query = SpecificationEvaluator.CreateQuery(_schoolDbContext.Set<TEntity>(), specifications);
+        return await query.ToListAsync();
+    }
+
     public async Task<TEntity?> GetByIdAsync(TKey id)
     => await _schoolDbContext.Set<TEntity>().FindAsync(id);
+
+    public async Task<TEntity?> GetByIdAsync(ISpecifications<TEntity, TKey> specifications)
+    {
+        var query = SpecificationEvaluator.CreateQuery(_schoolDbContext.Set<TEntity>(), specifications);
+        return await query.FirstOrDefaultAsync();
+    }
 
     public void Add(TEntity entity)
     => _schoolDbContext.Set<TEntity>().Add(entity);
@@ -27,4 +39,5 @@ public class GenericRepository<TEntity, TKey> : IGenericRepository<TEntity, TKey
     
     public void Delete(TEntity entity)
     => _schoolDbContext.Set<TEntity>().Remove(entity);
+
 }
