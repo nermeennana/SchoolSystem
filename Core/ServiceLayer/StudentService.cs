@@ -51,7 +51,12 @@ public class StudentService(IUnitOfWork _unitOfWork, IMapper _mapper, UserManage
                 throw new BadRequestException($"Failed to create user: {string.Join(", ", result.Errors.Select(e => e.Description))}");
             }
             
-            await _userManager.AddToRoleAsync(user, Roles.Student);
+            var roleResult = await _userManager.AddToRoleAsync(user, Roles.Student);
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException("Failed to add user to student role.");
+            }
+
             var student = _mapper.Map<Student>(createStudentDto);
             student.UserId = user.Id;
     
