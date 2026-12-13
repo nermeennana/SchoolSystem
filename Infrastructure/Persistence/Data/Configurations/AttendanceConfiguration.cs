@@ -13,5 +13,8 @@ public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
                .WithMany(e => e.Attendances)
                .HasForeignKey(a => a.EnrollmentId)
                .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(a => new { a.EnrollmentId, a.Date })
+               .IsUnique();
     }
 }
