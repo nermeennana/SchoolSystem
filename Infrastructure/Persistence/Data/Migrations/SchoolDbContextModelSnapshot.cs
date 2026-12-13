@@ -133,9 +133,10 @@ namespace Persistence.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("StudentId");
-
                     b.HasIndex("TeacherId");
+
+                    b.HasIndex("StudentId", "TeacherId", "Year")
+                        .IsUnique();
 
                     b.ToTable("Enrollments");
                 });

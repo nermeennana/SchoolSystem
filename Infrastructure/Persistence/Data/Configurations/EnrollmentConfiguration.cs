@@ -18,5 +18,8 @@ public class EnrollmentConfiguration : IEntityTypeConfiguration<Enrollment>
                .WithMany(t => t.Enrollments)
                .HasForeignKey(e => e.TeacherId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(e => new { e.StudentId, e.TeacherId, e.Year })
+               .IsUnique();
     }
 }

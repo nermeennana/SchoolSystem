@@ -39,6 +39,8 @@ public class EnrollmentService(IUnitOfWork _unitOfWork, IMapper _mapper) : IEnro
 
     public async Task<EnrollmentDto> CreateEnrollmentAsync(CreateEnrollmentDto createEnrollmentDto)
     {
+        var enrollmentsRepo = _unitOfWork.GetRepository<Enrollment, int>();
+
         var studentRepo = _unitOfWork.GetRepository<Student, int>();
         var student = await studentRepo.GetByIdAsync(createEnrollmentDto.StudentId);
         if (student == null)
@@ -53,12 +55,18 @@ public class EnrollmentService(IUnitOfWork _unitOfWork, IMapper _mapper) : IEnro
             throw new TeacherNotFoundException(createEnrollmentDto.TeacherId);
         }
 
+        var existingEnrollmentSpec = new EnrollmentByStudentTeacherYearSpecifications(createEnrollmentDto.StudentId, createEnrollmentDto.TeacherId, createEnrollmentDto.Year);
+        var existingEnrollment = await enrollmentsRepo.GetByIdAsync(existingEnrollmentSpec);
+        if (existingEnrollment != null)
+        {
+            throw new BadRequestException("This student is already enrolled with this teacher in this year.");
+        }
+
         var enrollment = _mapper.Map<Enrollment>(createEnrollmentDto);
         enrollment.Student = student;
         enrollment.Teacher = teacher;
         enrollment.Status = EnrollmentStatus.Enrolled;
 
-        var enrollmentsRepo = _unitOfWork.GetRepository<Enrollment, int>();
         enrollmentsRepo.Add(enrollment);
         await _unitOfWork.SaveChangesAsync();
         return _mapper.Map<EnrollmentDto>(enrollment);
