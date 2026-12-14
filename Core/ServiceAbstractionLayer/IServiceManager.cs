@@ -8,4 +8,5 @@ public interface IServiceManager
     IStudentService StudentService { get; }
     ITeacherService TeacherService { get; }
     IEnrollmentService EnrollmentService { get; }
+    IAttendanceService AttendanceService { get; }
 }

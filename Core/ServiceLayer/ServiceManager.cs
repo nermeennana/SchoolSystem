@@ -20,4 +20,7 @@ public class ServiceManager(IMapper _mapper, IUnitOfWork _unitOfWork, UserManage
 
     private readonly Lazy<IEnrollmentService> _lazyEnrollmentService = new(() => new EnrollmentService(_unitOfWork, _mapper));
     public IEnrollmentService EnrollmentService => _lazyEnrollmentService.Value;
+
+    private readonly Lazy<IAttendanceService> _lazyAttendanceService = new(() => new AttendanceService(_unitOfWork, _mapper));
+    public IAttendanceService AttendanceService => _lazyAttendanceService.Value;
 }
