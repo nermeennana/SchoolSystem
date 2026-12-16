@@ -1,4 +1,5 @@
 using System;
+using System.Transactions;
 using AutoMapper;
 using DomainLayer.Contracts;
 using DomainLayer.Exceptions;
@@ -96,8 +97,33 @@ public class StudentService(IUnitOfWork _unitOfWork, IMapper _mapper, UserManage
         {
             throw new StudentNotFoundException(id);
         }
-        repo.Delete(student);
-        await _unitOfWork.SaveChangesAsync();
+
+        await _unitOfWork.BeginTransactionAsync();
+        try
+        {
+            student.IsDeleted = true;
+            repo.Update(student);
+            await _unitOfWork.SaveChangesAsync();
+
+            var user = await _userManager.FindByIdAsync(student.UserId);
+            if (user == null)
+            {
+                throw new InvalidOperationException("Student user not found.");
+            }
+
+            var result = await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException("Failed to lock student user.");
+            }
+
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (System.Exception)
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            throw;
+        }
     }
 
 }

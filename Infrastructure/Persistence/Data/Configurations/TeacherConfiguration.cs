@@ -23,5 +23,7 @@ public class TeacherConfiguration : IEntityTypeConfiguration<Teacher>
                .WithOne()
                .HasForeignKey<Teacher>(t => t.UserId)
                .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasQueryFilter(t => !t.IsDeleted);
     }
 }

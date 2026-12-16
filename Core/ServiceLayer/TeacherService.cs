@@ -111,7 +111,31 @@ public class TeacherService(IUnitOfWork _unitOfWork, IMapper _mapper, UserManage
         {
             throw new TeacherNotFoundException(id);
         }
-        teacherRepo.Delete(teacher);
-        await _unitOfWork.SaveChangesAsync();
+
+        await _unitOfWork.BeginTransactionAsync();
+        try
+        {
+            teacher.IsDeleted = true;
+            teacherRepo.Update(teacher);   
+            await _unitOfWork.SaveChangesAsync();
+
+            var user = await _userManager.FindByIdAsync(teacher.UserId);
+            if (user == null)
+            {
+                throw new InvalidOperationException("Teacher user not found.");
+            }
+
+            var result = await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException("Failed to lock out teacher user.");
+            }
+            await _unitOfWork.CommitTransactionAsync();
+        }
+        catch (System.Exception)
+        {
+            await _unitOfWork.RollbackTransactionAsync();
+            throw;
+        }
     }
 }

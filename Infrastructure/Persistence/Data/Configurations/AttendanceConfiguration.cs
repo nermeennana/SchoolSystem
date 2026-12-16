@@ -10,11 +10,13 @@ public class AttendanceConfiguration : IEntityTypeConfiguration<Attendance>
     public void Configure(EntityTypeBuilder<Attendance> builder)
     {
         builder.HasOne(a => a.Enrollment)
-               .WithMany(e => e.Attendances)
-               .HasForeignKey(a => a.EnrollmentId)
-               .OnDelete(DeleteBehavior.Cascade);
+            .WithMany(e => e.Attendances)
+            .HasForeignKey(a => a.EnrollmentId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(a => new { a.EnrollmentId, a.Date })
-               .IsUnique();
+            .IsUnique();
+
+        builder.HasQueryFilter(a => !a.Enrollment.Student.IsDeleted && !a.Enrollment.Teacher.IsDeleted);
     }
 }
